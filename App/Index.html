@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090912">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SoundSync">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>SoundSync</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090912;
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main { width: 100%; max-width: 430px; text-align: center; }
+    h1 { font-size: 38px; margin-bottom: 8px; }
+    .glow { color: #a78bfa; text-shadow: 0 0 20px #8b5cf6; }
+    p { color: #aaa8bd; line-height: 1.6; }
+    .panel {
+      background: #171625;
+      border: 1px solid #302b48;
+      border-radius: 22px;
+      padding: 24px;
+      margin-top: 28px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 14px;
+      background: #8b5cf6;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    input { width: 100%; margin-top: 16px; }
+    audio { width: 100%; margin-top: 18px; }
+    #status { font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Sound<span class="glow">Sync</span></h1>
+  <p>Your music. Your lyrics. Your experience.</p>
+
+  <section class="panel">
+    <h2>Music Player</h2>
+    <p>Choose an audio file from your iPhone to get started.</p>
+    <input id="audioFile" type="file" accept="audio/*">
+    <audio id="player" controls></audio>
+    <p id="status">No song selected</p>
+  </section>
+</main>
+
+<script>
+  const fileInput = document.getElementById("audioFile");
+  const player = document.getElementById("player");
+  const status = document.getElementById("status");
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    player.src = URL.createObjectURL(file);
+    status.textContent = "Now playing: " + file.name;
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(console.error);
+  }
+</script>
+</body>
+</html>
