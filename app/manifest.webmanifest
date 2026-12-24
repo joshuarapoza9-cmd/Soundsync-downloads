@@ -8,5 +8,13 @@
   "display": "standalone",
   "background_color": "#090912",
   "theme_color": "#090912",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
