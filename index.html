@@ -1,66 +1,78 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10121a">
-<title>SoundSync — Downloads</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b14">
+<title>SoundSync Downloads</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0d13;--panel:#151925;--text:#f5f6fb;--muted:#9ba3b5;--accent:#a78bfa;--line:#2b3040}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#282044 0,transparent 48%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}
-main{width:min(100%,560px);background:#151925eF;border:1px solid var(--line);border-radius:24px;padding:32px;box-shadow:0 24px 80px #0006}
-.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--accent);color:#171322;font-size:25px}
-h1{font-size:clamp(32px,8vw,46px);line-height:1.05;letter-spacing:-1.5px;margin:30px 0 10px}p{color:var(--muted);line-height:1.65}.version{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:#ddd4ff;font-size:13px;margin-top:12px}
-button,a.primary{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:15px 18px;background:var(--accent);color:#171322;font-weight:800;text-decoration:none;margin-top:22px;cursor:pointer;font-size:15px}
-.secondary{display:block;text-align:center;color:#d8ccff;margin-top:16px;font-size:14px}
-.note{margin-top:22px;padding:14px;border-radius:12px;background:#ffffff08;border:1px solid var(--line);font-size:13px}
-footer{margin-top:25px;text-align:center;color:#778093;font-size:12px}
-[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:#090b14;color:white;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:480px;text-align:center}
+.logo{font-size:48px;margin-bottom:12px}
+h1{font-size:34px;margin:8px}
+p{color:#a7afc4;line-height:1.6}
+.card{background:#141a2a;border:1px solid #29334d;border-radius:20px;padding:24px;margin-top:24px}
+button{background:#8065ff;color:white;border:0;border-radius:12px;padding:16px;width:100%;font-size:16px;font-weight:bold;margin-top:16px}
+a{color:#ad9cff}
+.small{font-size:13px}
 </style>
 </head>
 <body>
 <main>
-  <div class="logo"><span class="mark">♫</span> SoundSync</div>
-  <h1>Your music.<br>In sync.</h1>
-  <p id="intro">Find the latest SoundSync download for your device.</p>
-  <div class="version" id="version">Checking latest version…</div>
-  <section id="android" hidden>
-    <a class="primary" id="download" href="#">Download for Android (APK)</a>
-    <p class="note">After downloading, open the APK file to install. Android may ask you to allow installs from your browser. Only install releases you trust.</p>
-  </section>
-  <section id="unsupported" hidden>
-    <div class="note" id="unsupportedText"></div>
-    <a class="primary" href="./app/" id="webLink" hidden>Open SoundSync web app</a>
-  </section>
-  <a class="secondary" href="./latest.json">View release information</a>
-  <footer>SoundSync • Official download page</footer>
+<div class="logo">🎵</div>
+<h1>SoundSync</h1>
+<p>Your music. Your lyrics. All in sync.</p>
+<div class="card">
+<h2 id="device">Detecting your device...</h2>
+<p id="description">Finding the best available version.</p>
+<a id="download" href="downloads/SoundSync-2.10.apk">
+<button id="action">Download SoundSync</button>
+</a>
+<p class="small" id="instructions"></p>
+</div>
+<p class="small">SoundSync Downloads · <span id="version">Version 2.10</span></p>
 </main>
 <script>
-(async()=>{
- const ua=navigator.userAgent||"";
- const android=/Android/i.test(ua);
- const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- try{
-   const r=await fetch("./latest.json?refresh="+Date.now(),{cache:"no-store"});
-   if(!r.ok)throw new Error("Release file unavailable");
-   const d=await r.json();
-   document.getElementById("version").textContent="Latest release: "+d.version;
-   if(android&&d.android&&d.android.url){
-     document.getElementById("android").hidden=false;
-     document.getElementById("download").href=d.android.url;
-     document.getElementById("intro").textContent="The latest Android release is ready to download.";
-   }else{
-     document.getElementById("unsupported").hidden=false;
-     document.getElementById("unsupportedText").textContent=ios
-       ?"An iPhone/iPad app (IPA) is not available yet. Android APK files cannot be installed on iOS. This page will stay the same when an iOS release is added."
-       :"A desktop installer is not available yet. The current release is an Android APK and cannot run directly on Windows, macOS, or Linux.";
-   }
- }catch(e){
-   document.getElementById("version").textContent="Release information unavailable";
-   document.getElementById("unsupported").hidden=false;
-   document.getElementById("unsupportedText").textContent="Could not load the latest release details. Please try again later.";
- }
-})();
+const ua=navigator.userAgent;
+const ios=/iPhone|iPad|iPod/i.test(ua);
+const android=/Android/i.test(ua);
+const windows=/Windows/i.test(ua);
+const mac=/Macintosh|Mac OS X/i.test(ua);
+const device=document.getElementById("device");
+const desc=document.getElementById("description");
+const action=document.getElementById("action");
+const link=document.getElementById("download");
+const info=document.getElementById("instructions");
+
+if(android){
+device.textContent="Android detected";
+desc.textContent="Download the latest Android APK.";
+action.textContent="Download APK";
+info.textContent="You may need to allow installation from this source.";
+}else if(ios){
+device.textContent="iPhone / iPad detected";
+desc.textContent="Use the SoundSync web app where supported.";
+action.textContent="Open SoundSync Web App";
+link.href="app/";
+info.textContent="In Safari, tap Share → Add to Home Screen. A compatible iOS native app is not currently available.";
+}else if(windows||mac){
+device.textContent=windows?"Windows detected":"Mac detected";
+desc.textContent="Open SoundSync in your browser.";
+action.textContent="Open SoundSync Web App";
+link.href="app/";
+info.textContent="A separate desktop installer is not currently available.";
+}else{
+device.textContent="Welcome to SoundSync";
+desc.textContent="Choose the compatible version for your device.";
+action.textContent="Download Android APK";
+info.textContent="Other platforms can use the web app where supported.";
+}
+fetch("latest.json").then(r=>r.json()).then(data=>{
+if(data.version)document.getElementById("version").textContent="Version "+data.version;
+if(android&&data.apk)link.href=data.apk;
+}).catch(()=>{});
 </script>
 </body>
 </html>
