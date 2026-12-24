@@ -1,0 +1,12 @@
+
+{
+  "name": "SoundSync",
+  "short_name": "SoundSync",
+  "description": "Your music and lyrics in sync.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090912",
+  "theme_color": "#090912",
+  "orientation": "portrait"
+}
