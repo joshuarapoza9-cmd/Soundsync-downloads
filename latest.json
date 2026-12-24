@@ -1,0 +1,12 @@
+{
+  "app": "SoundSync",
+  "version": "2.10",
+  "android": {
+    "version": "2.10",
+    "url": "./downloads/SoundSync-2.10.apk",
+    "file": "SoundSync-2.10.apk"
+  },
+  "ios": null,
+  "desktop": null,
+  "notes": "Current uploaded Android release."
+}
