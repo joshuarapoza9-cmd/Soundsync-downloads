@@ -1,3 +1,4 @@
+
 {
   "name": "soundsync-windows",
   "version": "2.10.0",
@@ -11,6 +12,9 @@
   "devDependencies": {
     "electron": "^39.2.7",
     "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "@coooookies/windows-smtc-monitor": "1.0.12"
   },
   "build": {
     "appId": "com.soundsync.desktop",
@@ -29,9 +33,7 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ],
       "artifactName": "SoundSync-Setup.${ext}"
