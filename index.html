@@ -14,7 +14,7 @@ main{width:100%;max-width:480px;text-align:center}
 h1{font-size:34px;margin:8px}
 p{color:#a7afc4;line-height:1.6}
 .card{background:#141a2a;border:1px solid #29334d;border-radius:20px;padding:24px;margin-top:24px}
-button{background:#8065ff;color:white;border:0;border-radius:12px;padding:16px;width:100%;font-size:16px;font-weight:bold;margin-top:16px}
+button{background:#8065ff;color:white;border:0;border-radius:12px;padding:16px;width:100%;font-size:16px;font-weight:bold;margin-top:16px;cursor:pointer}
 a{color:#ad9cff}
 .small{font-size:13px}
 </style>
@@ -40,39 +40,56 @@ const ios=/iPhone|iPad|iPod/i.test(ua);
 const android=/Android/i.test(ua);
 const windows=/Windows/i.test(ua);
 const mac=/Macintosh|Mac OS X/i.test(ua);
+
 const device=document.getElementById("device");
 const desc=document.getElementById("description");
 const action=document.getElementById("action");
 const link=document.getElementById("download");
 const info=document.getElementById("instructions");
 
-if(android){
+if(windows){
+device.textContent="Windows detected";
+desc.textContent="Download SoundSync for Windows.";
+action.textContent="Download SoundSync for Windows (.exe)";
+info.textContent="Download and run the installer to install SoundSync on your PC.";
+}else if(android){
 device.textContent="Android detected";
 desc.textContent="Download the latest Android APK.";
 action.textContent="Download APK";
 info.textContent="You may need to allow installation from this source.";
 }else if(ios){
 device.textContent="iPhone / iPad detected";
-desc.textContent="Use the SoundSync web app where supported.";
+desc.textContent="Use the SoundSync web app.";
 action.textContent="Open SoundSync Web App";
 link.href="https://soundsyncapp.base44.app";
-info.textContent="In Safari, tap Share → Add to Home Screen. A compatible iOS native app is not currently available.";
-}else if(windows||mac){
-device.textContent=windows?"Windows detected":"Mac detected";
+info.textContent="In Safari, tap Share → Add to Home Screen.";
+}else if(mac){
+device.textContent="Mac detected";
 desc.textContent="Open SoundSync in your browser.";
 action.textContent="Open SoundSync Web App";
 link.href="https://soundsyncapp.base44.app";
-info.textContent="A separate desktop installer is not currently available.";
+info.textContent="A Mac desktop installer is not currently available.";
 }else{
 device.textContent="Welcome to SoundSync";
-desc.textContent="Choose the compatible version for your device.";
-action.textContent="Download Android APK";
-info.textContent="Other platforms can use the web app where supported.";
+desc.textContent="Open SoundSync online.";
+action.textContent="Open SoundSync";
+link.href="https://soundsyncapp.base44.app";
 }
-fetch("latest.json").then(r=>r.json()).then(data=>{
-if(data.version)document.getElementById("version").textContent="Version "+data.version;
-if(android&&data.android&&data.android.url)link.href=data.android.url;
-}).catch(()=>{});
+
+fetch("latest.json").then(r=>{
+if(!r.ok)throw new Error("Could not load version data");
+return r.json();
+}).then(data=>{
+if(data.version){
+document.getElementById("version").textContent="Version "+data.version;
+}
+if(windows&&data.desktop&&data.desktop.url){
+link.href=data.desktop.url;
+}
+if(android&&data.android&&data.android.url){
+link.href=data.android.url;
+}
+}).catch(error=>console.error(error));
 </script>
 </body>
 </html>
