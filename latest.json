@@ -1,3 +1,4 @@
+
 {
   "app": "SoundSync",
   "version": "3.4",
@@ -7,6 +8,11 @@
     "file": "SoundSync-3.4.apk"
   },
   "ios": null,
-  "desktop": null,
-  "notes": "Current uploaded Android release."
+  "desktop": {
+    "version": "1.0",
+    "url": "https://github.com/joshuarapoza9-cmd/Soundsync-downloads/releases/latest/download/SoundSync-Setup.exe",
+    "file": "SoundSync-Setup.exe",
+    "platform": "windows"
+  },
+  "notes": "Current Android release and Windows desktop installer."
 }
