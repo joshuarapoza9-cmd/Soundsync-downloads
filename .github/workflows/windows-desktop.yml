@@ -1,4 +1,3 @@
-
 name: Build SoundSync for Windows
 
 on:
@@ -9,6 +8,10 @@ on:
     paths:
       - "package.json"
       - "main.cjs"
+      - "preload.cjs"
+      - "media-worker.cjs"
+      - "app.js"
+      - "index.html"
       - ".github/workflows/windows-desktop.yml"
 
 permissions:
