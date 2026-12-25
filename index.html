@@ -27,12 +27,12 @@ a{color:#ad9cff}
 <div class="card">
 <h2 id="device">Detecting your device...</h2>
 <p id="description">Finding the best available version.</p>
-<a id="download" href="downloads/SoundSync-2.10.apk">
+<a id="download" href="downloads/SoundSync-3.4.apk">
 <button id="action">Download SoundSync</button>
 </a>
 <p class="small" id="instructions"></p>
 </div>
-<p class="small">SoundSync Downloads · <span id="version">Version 2.10</span></p>
+<p class="small">SoundSync Downloads · <span id="version">Version 3.4</span></p>
 </main>
 <script>
 const ua=navigator.userAgent;
@@ -71,7 +71,7 @@ info.textContent="Other platforms can use the web app where supported.";
 }
 fetch("latest.json").then(r=>r.json()).then(data=>{
 if(data.version)document.getElementById("version").textContent="Version "+data.version;
-if(android&&data.apk)link.href=data.apk;
+if(android&&data.android&&data.android.url)link.href=data.android.url;
 }).catch(()=>{});
 </script>
 </body>

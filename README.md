@@ -3,7 +3,7 @@
 ## What's included
 - `index.html`: one permanent, device-aware download page.
 - `latest.json`: tells the page which release is current.
-- `downloads/SoundSync-2.10.apk`: the uploaded Android APK release.
+- `downloads/SoundSync-3.4.apk`: the uploaded Android APK release.
 
 ## Publish
 1. Upload the contents of this folder into the root of your GitHub repository `soundsync-downloads`.
