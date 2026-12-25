@@ -361,3 +361,74 @@ $('appIcons').addEventListener('click',e=>{const b=e.target.closest('button');if
 renderIcons();
 
 document.querySelectorAll('[data-social]').forEach(b=>b.addEventListener('click',()=>native?.openSocial(b.dataset.social)));
+
+// Windows desktop media-session integration
+(function startWindowsMediaTracking() {
+  const windowsMedia = window.soundSyncWindows;
+  if (!windowsMedia) return;
+
+  let lastTrackKey = "";
+
+  async function updateWindowsTrack(sessions) {
+    const session = sessions?.find(s =>
+      s.media?.title && s.playback?.playbackStatus === 4
+    ) || sessions?.find(s => s.media?.title);
+
+    if (!session) return;
+
+    const media = session.media;
+    const key = media.title + "\n" + (media.artist || "");
+
+    const trackData = {
+      title: media.title,
+      artist: media.artist || "",
+      album: media.albumTitle || "",
+      duration: (session.timeline?.duration || 0) * 1000,
+      position: (session.timeline?.position || 0) * 1000,
+      speed: 1,
+      playing: session.playback?.playbackStatus === 4
+    };
+
+    playback = {
+      position: trackData.position,
+      speed: trackData.speed,
+      playing: trackData.playing,
+      sampledAt: Date.now()
+    };
+
+    if (key !== lastTrackKey) {
+      lastTrackKey = key;
+      currentKey = key;
+      currentLines = [];
+      lookup++;
+      $('songTitle').textContent = trackData.title;
+      $('artist').textContent = trackData.artist || 'Unknown artist';
+      $('album').textContent = trackData.album;
+      $('player').hidden = false;
+      $('nowStatus').hidden = true;
+
+      const thumbnail = media.thumbnail;
+      if (thumbnail) {
+        showCover('data:image/bmp;base64,' + thumbnail);
+      }
+
+      loadLyrics(trackData);
+    }
+
+    showPlaying(trackData.playing);
+    updateActiveLine();
+  }
+
+  windowsMedia.getMediaSessions().then(updateWindowsTrack);
+
+  windowsMedia.onMediaSessionsChanged(updateWindowsTrack);
+
+  setInterval(async () => {
+    try {
+      const sessions = await windowsMedia.getMediaSessions();
+      updateWindowsTrack(sessions);
+    } catch (error) {
+      console.error("Windows media tracking:", error);
+    }
+  }, 1000);
+})();
