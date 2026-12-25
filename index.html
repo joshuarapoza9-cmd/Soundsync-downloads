@@ -1,95 +1,249 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090b14">
-<title>SoundSync Downloads</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090b14;color:white;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
-main{width:100%;max-width:480px;text-align:center}
-.logo{font-size:48px;margin-bottom:12px}
-h1{font-size:34px;margin:8px}
-p{color:#a7afc4;line-height:1.6}
-.card{background:#141a2a;border:1px solid #29334d;border-radius:20px;padding:24px;margin-top:24px}
-button{background:#8065ff;color:white;border:0;border-radius:12px;padding:16px;width:100%;font-size:16px;font-weight:bold;margin-top:16px;cursor:pointer}
-a{color:#ad9cff}
-.small{font-size:13px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>SoundSync</title>
+  <meta name="theme-color" content="#10121a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SoundSync">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-<div class="logo">🎵</div>
-<h1>SoundSync</h1>
-<p>Your music. Your lyrics. All in sync.</p>
-<div class="card">
-<h2 id="device">Detecting your device...</h2>
-<p id="description">Finding the best available version.</p>
-<a id="download" href="downloads/SoundSync-3.4.apk">
-<button id="action">Download SoundSync</button>
-</a>
-<p class="small" id="instructions"></p>
-</div>
-<p class="small">SoundSync Downloads · <span id="version">Version 3.4</span></p>
-</main>
-<script>
-const ua=navigator.userAgent;
-const ios=/iPhone|iPad|iPod/i.test(ua);
-const android=/Android/i.test(ua);
-const windows=/Windows/i.test(ua);
-const mac=/Macintosh|Mac OS X/i.test(ua);
+  <div id="backdrop"><div id="backdropImage"></div></div>
+  <div id="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="topbar"><span class="brand"><span class="brand-mark">♫</span> SoundSync</span>
+    <button id="accountButton" type="button" aria-label="Account" aria-expanded="false">
+      <svg id="accountIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c.8-4.6 4.3-7 8.5-7s7.7 2.4 8.5 7z"/></svg>
+      <img id="accountAvatar" alt="" hidden>
+    </button>
+  </header>
 
-const device=document.getElementById("device");
-const desc=document.getElementById("description");
-const action=document.getElementById("action");
-const link=document.getElementById("download");
-const info=document.getElementById("instructions");
+  <div id="accountPanel" role="dialog" aria-label="Account" hidden>
+    <div id="signedOut">
+      <h2>Account</h2>
+      <button id="signIn" type="button">Sign in with Discord</button>
+      <p class="hint">Shows your Discord name and picture here. You type your password only on Discord's page.</p>
+    </div>
+    <div id="signedIn" hidden>
+      <div class="who"><img id="panelAvatar" alt=""><div><strong id="accountName"></strong><span id="accountUser"></span></div></div>
+      <button id="signOut" class="identify-btn" type="button">Sign out</button>
+    </div>
+    <p id="accountMessage" class="hint" aria-live="polite"></p>
+  </div>
 
-if(windows){
-device.textContent="Windows detected";
-desc.textContent="Download SoundSync for Windows.";
-action.textContent="Download SoundSync for Windows (.exe)";
-info.textContent="Download and run the installer to install SoundSync on your PC.";
-}else if(android){
-device.textContent="Android detected";
-desc.textContent="Download the latest Android APK.";
-action.textContent="Download APK";
-info.textContent="You may need to allow installation from this source.";
-}else if(ios){
-device.textContent="iPhone / iPad detected";
-desc.textContent="Use the SoundSync web app.";
-action.textContent="Open SoundSync Web App";
-link.href="https://soundsyncapp.base44.app";
-info.textContent="In Safari, tap Share → Add to Home Screen.";
-}else if(mac){
-device.textContent="Mac detected";
-desc.textContent="Open SoundSync in your browser.";
-action.textContent="Open SoundSync Web App";
-link.href="https://soundsyncapp.base44.app";
-info.textContent="A Mac desktop installer is not currently available.";
-}else{
-device.textContent="Welcome to SoundSync";
-desc.textContent="Open SoundSync online.";
-action.textContent="Open SoundSync";
-link.href="https://soundsyncapp.base44.app";
-}
+  <main class="shell">
+    <div id="homeTab">
+      <section id="permissionCard" class="permission-card" hidden><strong>Connect your music apps</strong><p>Allow SoundSync to access media notifications so it can see the song that is playing.</p><button class="search-btn grant" type="button">Enable music access</button></section>
+      <section id="browserModeNote" class="permission-card"><strong>SoundSync Web Player</strong><p>On iPhone, Safari cannot read what another app is playing. Add audio files here to play them inside SoundSync and keep timed lyrics in sync.</p><button class="search-btn" type="button" id="chooseMusicHome">Choose music files</button></section>
+      <p id="nowStatus" class="empty-home" aria-live="polite">Choose music files in Library to get started.</p>
+      <section id="player" class="player" hidden>
+        <div class="song-pane">
+          <div class="cover-wrap"><span>♫</span><img id="cover" alt="" hidden></div>
+          <div class="song-copy"><h2 id="songTitle"></h2><p id="artist" class="artist"></p><p id="album" class="album"></p></div>
+          <div class="transport">
+            <button type="button" data-control="previous" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5.5 5H8v14H5.5zM19 5v14L9 12z"/></svg></button>
+            <button id="playPause" class="main" type="button" data-control="toggle" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+            <button type="button" data-control="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2.5v14H16zM5 5l10 7-10 7z"/></svg></button>
+          </div>
+        </div>
+        <div class="lyrics-pane">
+          <div class="lyrics-head">
+            <span id="lyricStatus" class="lyric-status"></span>
+            <button id="fullscreenLyrics" class="identify-btn" type="button">Full screen</button>
+          </div>
+          <div id="lyrics" class="lyrics"></div>
+          <p id="videoNote" aria-live="polite"></p>
+          <button id="exitFullscreen" type="button" aria-label="Exit full screen" hidden>×</button>
+        </div>
+      </section>
+    </div>
 
-fetch("latest.json").then(r=>{
-if(!r.ok)throw new Error("Could not load version data");
-return r.json();
-}).then(data=>{
-if(data.version){
-document.getElementById("version").textContent="Version "+data.version;
-}
-if(windows&&data.desktop&&data.desktop.url){
-link.href=data.desktop.url;
-}
-if(android&&data.android&&data.android.url){
-link.href=data.android.url;
-}
-}).catch(error=>console.error(error));
-</script>
+    <div id="libraryTab" hidden>
+      <header class="page-head"><h1>Library</h1><p>Your music apps and files</p></header>
+
+      <h2 class="group">Music apps</h2>
+      <div class="card">
+        <div class="item app-row" data-app="spotify"><span class="app-dot" style="--c:#1db954" aria-hidden="true">S</span><span class="text"><b>Spotify</b><small></small></span><button class="small open" type="button">Open</button><button class="small link" type="button">Connect</button></div>
+        <div class="item app-row" data-app="soundcloud"><span class="app-dot" style="--c:#ff5500" aria-hidden="true">SC</span><span class="text"><b>SoundCloud</b><small></small></span><button class="small open" type="button">Open</button><button class="small link" type="button">Connect</button></div>
+        <div class="item app-row" data-app="apple"><span class="app-dot" style="--c:#fa2d48" aria-hidden="true">AM</span><span class="text"><b>Apple Music</b><small></small></span><button class="small open" type="button">Open</button><button class="small link" type="button">Connect</button></div>
+      </div>
+      <p class="hint">A connected app is followed first. Sign in and press play in the app itself; SoundSync never asks for that password.</p>
+
+      <h2 class="group">On this phone</h2>
+      <button id="addFiles" class="wide" type="button">+ Add local files</button>
+      <button id="addFolder" class="wide" type="button">+ Add a folder (not available in iPhone Safari)</button>
+      <input id="audioFiles" type="file" accept="audio/*" multiple hidden>
+      <p id="libraryMessage" class="hint warn" aria-live="polite"></p>
+      <div id="tracks" class="card" hidden></div>
+    </div>
+
+    <div id="equalizerTab" hidden>
+      <header class="page-head"><h1>Equalizer</h1><p>Shape how your music sounds</p></header>
+      <div class="card">
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M3.500 9h5M9.500 15h5M15.500 7h5"/></svg></span><span class="text"><b>Equalizer</b><small id="eqNote" aria-live="polite">Off</small></span><input id="eqToggle" class="switch" type="checkbox"></label>
+      </div>
+      <div id="eqControls">
+        <div class="card"><label class="item"><span class="text"><b>Whole phone mode</b><small>Try this if you hear no difference</small></span><input id="eqWhole" class="switch" type="checkbox"></label></div>
+        <div id="eqPresets" class="chips" role="group" aria-label="Presets">
+          <button type="button" data-preset="flat">Flat</button><button type="button" data-preset="bass">Bass</button><button type="button" data-preset="treble">Treble</button><button type="button" data-preset="vocal">Vocal</button><button type="button" data-preset="rock">Rock</button>
+        </div>
+        <div class="card eq-card">
+          <div class="eq-scale" aria-hidden="true"><span id="dbTop"></span><span>0</span><span id="dbBottom"></span></div>
+          <div class="eq-main">
+            <div id="eqValues" class="eq-row"></div>
+            <div class="eq-stage">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="eqFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stop-a"/><stop offset="1" class="stop-b"/></linearGradient></defs>
+                <path class="zero" d="M0 50H100"/><path id="curveArea" fill="url(#eqFade)"/><path id="curveLine"/>
+              </svg>
+              <div id="eqBands" class="eq-row"></div>
+            </div>
+            <div id="eqHz" class="eq-row"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="block"><div class="block-head"><b>Extra bass</b><output id="bassValue">0%</output></div>
+            <input id="bass" class="slider" type="range" min="0" max="1000" step="50" value="0" aria-label="Extra bass"></div>
+        </div>
+      </div>
+      <button id="phoneEq" class="wide" type="button">Open phone equalizer</button>
+    </div>
+
+    <div id="settingsTab" hidden>
+      <header class="page-head"><h1>Settings</h1><p>Make SoundSync yours</p></header>
+
+      <details class="category">
+        <summary>Lyrics</summary>
+      <div class="card">
+        <div class="block">
+          <div class="preview" aria-hidden="true"><p>The line before</p><p class="now">This line is playing</p><p>The line after</p></div>
+        </div>
+        <div class="block"><div class="block-head"><b>Text size</b><output id="sizeValue"></output></div>
+          <input id="lyricSize" class="slider" type="range" min="18" max="42" value="26" aria-label="Lyrics size"></div>
+        <div class="block"><div class="block-head"><b>Alignment</b></div>
+          <div class="segmented" data-for="lyricAlign"><button type="button" data-value="center">Center</button><button type="button" data-value="left">Left</button></div>
+          <select id="lyricAlign" hidden><option value="center">Center</option><option value="left">Left</option></select></div>
+        <div class="block"><div class="block-head"><b>Timing</b><output id="offsetValue"></output></div>
+          <input id="offset" class="slider" type="range" min="-3000" max="3000" step="100" value="0" aria-label="Lyrics timing">
+          <small>Move right if lyrics run late, left if they run early.</small></div>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><span class="text"><b>Glow</b><small>Light up the current line</small></span><input id="glow" class="switch" type="checkbox" checked></label>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h3l3-7 5 14 3-7h4"/></svg></span><span class="text"><b>Flash to the beat</b><small id="beatNote">The glow flashes with the bass</small></span><input id="beatFlash" class="switch" type="checkbox"></label>
+      </div>
+      </details>
+      <details class="category">
+        <summary>Appearance</summary>
+      <div class="card">
+        <div class="block"><div class="block-head"><b>Accent color</b></div>
+          <div class="swatches" data-for="accentColor"><button type="button" data-value="#a78bfa" style="--c:#a78bfa" aria-label="Violet"></button><button type="button" data-value="#60a5fa" style="--c:#60a5fa" aria-label="Blue"></button><button type="button" data-value="#22d3ee" style="--c:#22d3ee" aria-label="Cyan"></button><button type="button" data-value="#34d399" style="--c:#34d399" aria-label="Green"></button><button type="button" data-value="#fbbf24" style="--c:#fbbf24" aria-label="Amber"></button><button type="button" data-value="#fb923c" style="--c:#fb923c" aria-label="Orange"></button><button type="button" data-value="#fb7185" style="--c:#fb7185" aria-label="Rose"></button></div>
+          <input id="hue" class="slider hue" type="range" min="0" max="359" aria-label="Custom color">
+          <input id="accentColor" type="color" value="#a78bfa" hidden></div>
+        <div class="block"><div class="block-head"><b>Song cover</b></div>
+          <div class="themes covers" data-for="coverStyle"><button type="button" data-value="square"><i class="mini-square"></i>Square</button><button type="button" data-value="cd"><i class="mini-cd"></i>Spinning CD</button><button type="button" data-value="vinyl"><i class="mini-vinyl"></i>Spinning vinyl</button></div>
+          <select id="coverStyle" hidden><option value="square">Square</option><option value="cd">CD</option><option value="vinyl">Vinyl</option></select></div>
+        <div class="block"><div class="block-head"><b>Background</b></div>
+          <div class="themes" data-for="backgroundChoice"><button type="button" data-value="midnight" style="--tile:#0b0d13"><i></i>Midnight</button><button type="button" data-value="black" style="--tile:#000000"><i></i>Black</button><button type="button" data-value="plum" style="--tile:#2b1934"><i></i>Plum</button><button type="button" data-value="light" style="--tile:#f2f2f7"><i></i>Light</button></div>
+          <select id="backgroundChoice" hidden><option value="midnight">Midnight</option><option value="black">Pure black</option><option value="plum">Deep plum</option><option value="light">Light</option></select></div>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c3.8 4.6 6 7.8 6 10.8a6 6 0 0 1-12 0c0-3 2.2-6.200 6-10.8z"/></svg></span><span class="text"><b>Blurred cover background</b><small>Colors the app from the song cover</small></span><input id="coverBackground" class="switch" type="checkbox"></label>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l8.500-8.500M4.500 13.500l4-4M10.500 19.500l4-4"/><circle cx="16" cy="8" r="3.200"/></svg></span><span class="text"><b>Shooting stars</b><small>On Home and full screen</small></span><input id="starsToggle" class="switch" type="checkbox" checked></label>
+      </div>
+      </details>
+      <details class="category">
+        <summary>App icon</summary>
+      <div class="card">
+        <div class="block"><div class="icons" id="appIcons"><button type="button" data-icon="classic"><img src="icons/classic.png" alt="">Classic</button><button type="button" data-icon="midnight"><img src="icons/midnight.png" alt="">Midnight</button><button type="button" data-icon="sunset"><img src="icons/sunset.png" alt="">Sunset</button><button type="button" data-icon="mint"><img src="icons/mint.png" alt="">Mint</button><button type="button" data-icon="vinyl"><img src="icons/vinyl.png" alt="">Vinyl</button><button type="button" data-icon="disc"><img src="icons/disc.png" alt="">Disc</button></div>
+          <small id="iconNote">Changes the icon on your home screen. It can take a few seconds.</small></div>
+      </div>
+      </details>
+      <details class="category">
+        <summary>Lock screen</summary>
+      <div class="card">
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg></span><span class="text"><b>Lyrics on lock screen</b><small id="lockStatus">A lyrics screen over your lock screen</small></span><input id="lockToggle" class="switch" type="checkbox"></label>
+        <label class="item" id="lockAwakeRow" hidden><span class="text"><b>Keep the screen awake</b><small>While the lyrics screen is showing. Uses more battery.</small></span><input id="lockAwake" class="switch" type="checkbox"></label>
+      </div>
+      </details>
+      <details class="category">
+        <summary>Full screen</summary>
+      <div class="card">
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></span><span class="text"><b>Video background</b><small>Blurred music video or visualizer from YouTube. Uses extra data.</small></span><input id="videoToggle" class="switch" type="checkbox"></label>
+        <div class="block" id="videoSetup" hidden>
+          <div class="block-head"><b>YouTube API key</b></div>
+          <div class="key-row"><input id="videoKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key" aria-label="YouTube API key"><button id="saveKey" class="small" type="button">Save</button></div>
+          <small id="keyNote">Free from Google Cloud: enable "YouTube Data API v3", then create an API key.</small>
+        </div>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2.5"/><path d="M18 10.5v3"/></svg></span><span class="text"><b>Turn sideways</b></span><input id="sideways" class="switch" type="checkbox" checked></label>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg></span><span class="text"><b>Keep screen on</b></span><input id="awake" class="switch" type="checkbox" checked></label>
+      </div>
+      </details>
+      <details class="category">
+        <summary>Discord</summary>
+      <div class="card" id="discordCard">
+        <div class="item" id="discordGate"><span class="text"><b>Sign in to share your song</b><small>This needs your Discord account.</small></span><button id="gateSignIn" class="discord-button" type="button">Sign in</button></div>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-6 4z"/></svg></span><span class="text"><b>Show my song</b><small>Others can see it on your profile</small></span><input id="discordToggle" class="switch" type="checkbox"></label>
+        <div class="state-line" id="discordState"><i></i><span id="discordStatus" aria-live="polite">Off</span></div>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-5 4 4 2-2 3 3"/></svg></span><span class="text"><b>Album cover</b></span><input id="discordCover" class="switch" type="checkbox"></label>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="text"><b>Song time</b></span><input id="discordTime" class="switch" type="checkbox"></label>
+      </div>
+      </details>
+      <details class="category">
+        <summary>Music</summary>
+      <div class="card">
+        <div class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span class="text"><b>Music access <span id="accessState" class="badge"></span></b><small>Lets SoundSync see what is playing</small></span><button class="small grant" type="button">Manage</button></div>
+        <label class="item"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span class="text"><b>Find album covers online</b><small>Sends the title and artist to Apple's iTunes search</small></span><input id="coverToggle" class="switch" type="checkbox"></label>
+      </div>
+      </details>
+
+      <details class="category">
+        <summary>Update log</summary>
+      <div class="card">
+        <div class="release"><h3>Version 2.10</h3><h4>Added</h4><ul><li>Creator credit with Instagram and Discord buttons</li></ul></div>
+        <div class="release"><h3>Version 2.9</h3><h4>Added</h4><ul><li>This update log and the version number</li></ul></div>
+        <div class="release"><h3>Version 2.8</h3><h4>Added</h4><ul><li>Add a whole folder of songs</li><li>Six app icons to choose from</li><li>Settings grouped into tap-to-open categories</li></ul></div>
+        <div class="release"><h3>Version 2.7</h3><h4>Added</h4><ul><li>A lyrics screen on the lock screen, replacing the notification</li><li>Whole phone mode for the equalizer</li></ul><h4>Fixed</h4><ul><li>Equalizer moved to a newer sound engine to fix it doing nothing</li></ul></div>
+        <div class="release"><h3>Version 2.6</h3><h4>Added</h4><ul><li>Toggle to flash the lyric glow to the beat</li></ul></div>
+        <div class="release"><h3>Version 2.5</h3><h4>Added</h4><ul><li>Spinning CD and spinning vinyl song covers</li></ul></div>
+        <div class="release"><h3>Version 2.4</h3><h4>Added</h4><ul><li>Blurred YouTube video behind full-screen lyrics</li><li>Lyrics on the lock screen</li></ul></div>
+        <div class="release"><h3>Version 2.3</h3><h4>Added</h4><ul><li>Previous, play/pause and next buttons</li><li>Library tab with local files</li><li>Connect Spotify, SoundCloud and Apple Music</li><li>Discord sharing now needs you to sign in</li></ul></div>
+        <div class="release"><h3>Version 2.1</h3><h4>Added</h4><ul><li>New look for Settings and the equalizer</li></ul><h4>Fixed</h4><ul><li>Light theme smudge, a wrapped preset button and colour picking</li></ul></div>
+        <div class="release"><h3>Version 2.0</h3><h4>Added</h4><ul><li>Account button with Sign in with Discord</li></ul></div>
+        <div class="release"><h3>Version 1.9</h3><h4>Added</h4><ul><li>Equalizer tab</li><li>More settings</li></ul><h4>Fixed</h4><ul><li>Discord cover now changes with each song</li></ul></div>
+        <div class="release"><h3>Version 1.8</h3><h4>Added</h4><ul><li>Shooting stars on Home and full screen</li></ul></div>
+        <div class="release"><h3>Version 1.7</h3><h4>Added</h4><ul><li>More modern app icon</li></ul></div>
+        <div class="release"><h3>Version 1.6</h3><h4>Added</h4><ul><li>New app icon</li></ul></div>
+        <div class="release"><h3>Version 1.5</h3><h4>Added</h4><ul><li>Blurred song cover background for the whole app</li></ul></div>
+        <div class="release"><h3>Version 1.4</h3><h4>Fixed</h4><ul><li>Song cover now changes with each song, in the app and on Discord</li></ul></div>
+        <div class="release"><h3>Version 1.3</h3><h4>Added</h4><ul><li>Full-screen lyrics turn sideways over a blurred cover background</li></ul></div>
+        <div class="release"><h3>Version 1.2</h3><h4>Added</h4><ul><li>Lyrics follow the music and glow</li><li>Song cover on Discord</li><li>Settings tab and a simpler Home page</li></ul></div>
+        <div class="release"><h3>Version 1.1</h3><h4>Added</h4><ul><li>Show your song on your Discord profile</li></ul></div>
+        <div class="release"><h3>Version 1.0</h3><h4>Added</h4><ul><li>Your original SoundSync app</li></ul></div>
+      </div>
+      </details>
+
+      <button id="reset" class="wide" type="button">Reset lyrics and appearance</button>
+      <div class="card creator">
+        <p>Created by <b>josh</b></p>
+        <div class="socials">
+          <button type="button" data-social="instagram" style="--c:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg>Instagram</button>
+          <button type="button" data-social="discord" style="--c:#5865f2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 6.500Q12 5 16.500 6.500Q20 11 20 17Q17.500 19 15.500 19L14 16.800Q12 17.400 10 16.800L8.500 19Q6.500 19 4 17Q4 11 7.500 6.500Z"/><circle cx="9.200" cy="12.500" r="1"/><circle cx="14.800" cy="12.500" r="1"/></svg>Discord</button>
+        </div>
+      </div>
+      <p class="about">Lyrics from LRCLIB. SoundSync plays your files and follows your music apps; it does not sell music.</p>
+      <p class="about" id="version">SoundSync version 2.10</p>
+    </div>
+  </main>
+
+  <nav class="tabs">
+    <button id="homeButton" type="button" class="on"><span>♫</span>Home</button>
+    <button id="libraryButton" type="button"><span>♬</span>Library</button>
+    <button id="equalizerButton" type="button"><span>≋</span>Equalizer</button>
+    <button id="settingsButton" type="button"><span>⚙</span>Settings</button>
+  </nav>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body>
 </html>

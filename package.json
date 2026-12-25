@@ -1,9 +1,8 @@
-
 {
   "name": "soundsync-windows",
-  "version": "1.0.0",
+  "version": "2.10.0",
   "private": true,
-  "description": "SoundSync desktop app for Windows",
+  "description": "SoundSync Windows desktop app",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
@@ -20,14 +19,19 @@
       "output": "release"
     },
     "files": [
-      "main.cjs",
-      "package.json"
+      "**/*",
+      "!release/**",
+      "!node_modules/**",
+      "!README-WINDOWS.md"
     ],
     "win": {
+      "icon": "icons/soundsync.ico",
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "SoundSync-Setup.${ext}"

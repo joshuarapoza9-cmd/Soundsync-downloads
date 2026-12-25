@@ -1,7 +1,5 @@
-
 const { app, BrowserWindow, shell } = require("electron");
-
-const APP_URL = "https://soundsyncapp.base44.app/";
+const path = require("node:path");
 
 app.setAppUserModelId("com.soundsync.desktop");
 
@@ -13,6 +11,7 @@ function createWindow() {
     minHeight: 640,
     autoHideMenuBar: true,
     backgroundColor: "#090b14",
+    icon: path.join(__dirname, "icons", "soundsync.ico"),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -21,25 +20,22 @@ function createWindow() {
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      shell.openExternal(url);
+    }
     return { action: "deny" };
   });
 
-  win.loadURL(APP_URL);
+  win.loadFile(path.join(__dirname, "index.html"));
 }
 
 app.whenReady().then(() => {
   createWindow();
-
   app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit();
-  }
+  if (process.platform !== "darwin") app.quit();
 });
