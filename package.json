@@ -25,7 +25,7 @@
     "files": [
       "**/*",
       "!release/**",
-      "!node_modules/**",
+      
       "!README-WINDOWS.md"
     ],
     "win": {
